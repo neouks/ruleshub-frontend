@@ -27,13 +27,3 @@ export const exportFingerprints = (keyword?: string) => {
         responseType: 'blob',
     });
 };
-
-export const exportDictionaries = (keyword?: string, category?: string) => {
-    return request.get<any, AxiosResponse<Blob>>('/dictionaries/export', {
-        params: {
-            keyword: keyword?.trim() || undefined,
-            category: category?.trim() || undefined,
-        },
-        responseType: 'blob'
-    });
-};
