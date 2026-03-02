@@ -411,7 +411,7 @@ import { exportPocs, importPocs } from '@/api/transfer';
 import { createEditableFieldsFromPoc, createEmptyPocEditableFields, extractEditableFieldsFromSource, type PocEditableFields } from '@/utils/pocInlineEdit';
 import { useResizableTableColumns } from '@/utils/tableResizable';
 import { getStableTagColor } from '@/utils/tagColor';
-import type { POC, PocTagStat, PocSeverityStat } from '@/types/api';
+import type { DashboardStats, POC, PocTagStat, PocSeverityStat } from '@/types/api';
 
 const selectedSeverity = ref<string[]>([]);
 const selectedTags = ref<string[]>([]);
@@ -1307,7 +1307,7 @@ const createCategoryWithPath = async (rawPath: string) => {
   creatingCategory.value = true;
   try {
     const res: any = await createPocCategoryApi(path);
-    const finalPath = normalizeCategoryPath(res?.data?.item?.path || path);
+    const finalPath = normalizeCategoryPath(res?.item?.path || path);
     message.success(res?.msg || '分类创建成功');
     await fetchCategoryOptions();
     selectCreatedCategory(finalPath);
@@ -1458,7 +1458,7 @@ const isTagsChartEmpty = computed(() => {
 const loadDashboardStats = async () => {
   try {
     const res = await getDashboardStats();
-    const payload = res.data || {};
+    const payload = res as Partial<DashboardStats>;
     applySeverityStats(payload.poc_severity_stats || []);
     applyTagStats(payload.poc_tag_stats || []);
   } catch (error) {
@@ -1473,10 +1473,10 @@ const fetchData = async () => {
     const res = await listPocs({
       ...params,
     });
-    data.value = res.data.items;
-    pagination.value.total = res.data.total;
-    updateTopTags(res.data);
-    updateSourceOptions(res.data);
+    data.value = res.items || [];
+    pagination.value.total = Number(res.total || 0);
+    updateTopTags(res);
+    updateSourceOptions(res);
   } catch (error) {
     console.error('Failed to fetch POCs', error);
   } finally {
@@ -1569,16 +1569,8 @@ const handleSeverityToggle = (value: string) => {
 };
 
 const loadDetailById = async (id: string) => {
-  const res: any = await getPocDetail(id);
-  if (res?.code === 200) {
-    detailData.value = res.data;
-    return;
-  }
-  if (res?.id) {
-    detailData.value = res as POC;
-    return;
-  }
-  throw new Error(res?.msg || '获取详情失败');
+  const res = await getPocDetail(id);
+  detailData.value = res as POC;
 };
 
 const handleDetail = async (record: POC) => {

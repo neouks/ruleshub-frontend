@@ -1,9 +1,11 @@
 import { defineStore } from 'pinia';
+import { login } from '@/api/auth';
+import type { LoginRequest, LoginResponse } from '@/types/api';
 
 export const useUserStore = defineStore('user', {
     state: () => ({
         token: localStorage.getItem('token') || '',
-        userInfo: null,
+        userInfo: null as Record<string, unknown> | null,
     }),
     actions: {
         setToken(token: string) {
@@ -14,21 +16,13 @@ export const useUserStore = defineStore('user', {
             this.token = '';
             localStorage.removeItem('token');
         },
-        setUserInfo(info: any) {
+        setUserInfo(info: Record<string, unknown> | null) {
             this.userInfo = info;
         },
-        async login(loginForm: any) {
-            try {
-                // Dynamic import to avoid circular dependency if any, though regular import is fine here
-                const { login } = await import('@/api/auth');
-                const res = await login(loginForm);
-                // @ts-ignore - response interceptor returns data directly
-                const token = res.token;
-                this.setToken(token);
-                return res;
-            } catch (error) {
-                return Promise.reject(error);
-            }
+        async login(loginForm: LoginRequest): Promise<LoginResponse> {
+            const res = await login(loginForm);
+            this.setToken(res.token);
+            return res;
         },
     },
 });

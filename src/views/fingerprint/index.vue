@@ -707,20 +707,8 @@ const handleBatchDelete = async () => {
 };
 
 const loadDetailById = async (id: string) => {
-  const res: any = await getFingerprintDetail(id);
-  if (res?.code === 200 && res?.data) {
-    detailData.value = normalizeFingerprint(res.data);
-    return;
-  }
-  if (res?.id) {
-    detailData.value = normalizeFingerprint(res);
-    return;
-  }
-  if (res?.data?.id) {
-    detailData.value = normalizeFingerprint(res.data);
-    return;
-  }
-  throw new Error(res?.msg || '获取详情失败');
+  const res = await getFingerprintDetail(id);
+  detailData.value = normalizeFingerprint(res);
 };
 
 const applyDetailForm = () => {

@@ -105,12 +105,12 @@
 <script setup lang="ts">
 import { ref, reactive, computed, onMounted, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
-import { message } from 'ant-design-vue';
+import { message, Modal } from 'ant-design-vue';
 import { ArrowLeftOutlined, RadarChartOutlined as RadarOutlined, InboxOutlined, EditOutlined, DeleteOutlined } from '@ant-design/icons-vue';
 import PageContainer from '@/components/PageContainer.vue';
 import CyberCard from '@/components/CyberCard.vue';
 import CodeViewer from '@/components/CodeViewer.vue';
-import { getPocDetail, updatePoc, deletePoc } from '@/api/poc';
+import { getPocDetail, updatePoc, deletePoc, testPoc } from '@/api/poc';
 import { createEditableFieldsFromPoc, createEmptyPocEditableFields, extractEditableFieldsFromSource, type PocEditableFields } from '@/utils/pocInlineEdit';
 import { getStableTagColor } from '@/utils/tagColor';
 import type { POC } from '@/types/api';
@@ -171,15 +171,7 @@ const fetchDetail = async () => {
   loading.value = true;
   try {
     const res = await getPocDetail(id);
-    if ((res as any).code === 200) {
-      poc.value = (res as any).data;
-      return;
-    }
-    if ((res as any).id) {
-      poc.value = res as any;
-      return;
-    }
-    message.error((res as any).msg || '获取详情失败');
+    poc.value = res as POC;
   } catch (error) {
     console.error('Failed to fetch POC detail', error);
     message.error('网络错误，无法获取数据');
@@ -198,8 +190,28 @@ const getSeverityColor = (severity?: string) => {
   }
 };
 
-const handleTest = () => {
-  message.info('测试功能开发中...');
+const handleTest = async () => {
+  if (!poc.value?.id) {
+    message.warning('当前 POC 不可测试');
+    return;
+  }
+  const target = window.prompt('请输入测试目标 URL/IP');
+  if (!target || !target.trim()) return;
+
+  try {
+    const res = await testPoc(poc.value.id, target.trim());
+    const resultText = typeof res?.result === 'string'
+      ? res.result
+      : JSON.stringify(res ?? {}, null, 2);
+    Modal.info({
+      title: '测试结果',
+      content: resultText || '无返回结果',
+      width: 760,
+    });
+  } catch (error: any) {
+    console.error('Failed to test POC', error);
+    message.error(error?.response?.data?.msg || error?.message || '测试失败');
+  }
 };
 
 const handleBackToList = () => {

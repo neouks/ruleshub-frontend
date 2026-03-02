@@ -69,8 +69,7 @@ import { ref, reactive } from 'vue';
 import { useRouter } from 'vue-router';
 import { message } from 'ant-design-vue';
 import { UserOutlined, LockOutlined } from '@ant-design/icons-vue';
-import { useUserStore } from '../../store/user';
-import request from '../../api/request';
+import { useUserStore } from '@/store/user';
 
 const router = useRouter();
 const userStore = useUserStore();
@@ -84,17 +83,12 @@ const loginForm = reactive({
 const handleLogin = async () => {
   loading.value = true;
   try {
-    const res: any = await request.post('/login', loginForm);
-    if (res.code === 200) {
-      userStore.setToken(res.data.token);
-      message.success('Login successful!');
-      router.push('/dashboard');
-    } else {
-      message.error(res.msg || 'Login failed');
-    }
+    await userStore.login(loginForm);
+    message.success('登录成功');
+    router.push('/dashboard');
   } catch (error: any) {
     console.error('Login failed', error);
-    const errorMsg = error.response?.data?.msg || 'Invalid username or password';
+    const errorMsg = error.response?.data?.msg || error?.message || '用户名或密码错误';
     message.error(errorMsg);
   } finally {
     loading.value = false;
