@@ -1,0 +1,57 @@
+$primary-color: #1677ff;
+$primary-50: #eff6ff;
+$primary-100: #dbeafe;
+$primary-600: #2563eb;
+
+$success-color: #16a34a;
+$warning-color: #f59e0b;
+$error-color: #dc2626;
+$info-color: #0ea5e9;
+
+$critical-color: #dc2626;
+$high-color: #ea580c;
+$medium-color: #2563eb;
+$low-color: #16a34a;
+
+$header-bg: #0f172a;
+$header-border-color: rgba(148, 163, 184, 0.28);
+$sider-bg: #ffffff;
+$body-bg: #f3f6fb;
+$surface-bg: #ffffff;
+$surface-bg-soft: #f8fbff;
+$border-color: #dbe6f5;
+
+$text-color: #0f172a;
+$text-color-secondary: #64748b;
+$text-color-muted: #94a3b8;
+
+$header-height: 64px;
+$sidebar-width: 220px;
+
+$card-radius: 5px;
+$card-radius-sm: 5px;
+$cyber-shadow: 0 16px 36px rgba(15, 23, 42, 0.1);
+$card-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+
+@mixin flex-center {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+@mixin clean-card {
+  background: $surface-bg;
+  border-radius: $card-radius;
+  border: 1px solid $border-color;
+  transition: box-shadow 0.25s ease, border-color 0.25s ease;
+
+  &:hover {
+    box-shadow: $card-shadow;
+  }
+}
+
+@mixin text-ellipsis {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

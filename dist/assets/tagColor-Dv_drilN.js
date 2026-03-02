@@ -1,0 +1,1 @@
+const t=["magenta","red","volcano","orange","gold","lime","green","cyan","blue","geekblue","purple"],n=e=>{if(!e)return"default";let l=0;for(let r=0;r<e.length;r+=1)l=l*31+e.charCodeAt(r)>>>0;return t[l%t.length]};export{n as g};
